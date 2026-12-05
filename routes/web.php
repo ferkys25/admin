@@ -46,19 +46,19 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 
     // Rutas para gestionar profesores
-    Route::resource('profesores', ProfesorController::class);
+    Route::resource('profesores', ProfesorController::class)->except(['show']);
 
     // Rutas para gestionar materias
-    Route::resource('materias', MateriaController::class);
+    Route::resource('materias', MateriaController::class)->except(['show']);
 
     // Rutas para gestionar periodos academicos
-    Route::resource('periodos', PeriodoController::class);
+    Route::resource('periodos', PeriodoController::class)->except(['show']);
 
     // Rutas para gestionar aulas y laboratorios
-    Route::resource('aulas', AulaController::class);
+    Route::resource('aulas', AulaController::class)->except(['show']);
 
     // Rutas para gestionar estudiantes y sus materias inscritas
-    Route::resource('estudiantes', EstudianteController::class);
+    Route::resource('estudiantes', EstudianteController::class)->except(['show']);
 
     // Rutas para gestionar las franjas horarias
     Route::resource('franjas', FranjaHorariaController::class)->only(['index', 'create', 'store', 'destroy']);
@@ -68,7 +68,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         ->name('materias.profesores');
 
     // Rutas para crear y ver paralelos
-    Route::resource('paralelos', ParaleloController::class);
+    Route::resource('paralelos', ParaleloController::class)->except(['show']);
 
     // Rutas del Core: generacion automatica de horarios con Welsh-Powell
     Route::get('/horarios', [HorarioController::class, 'index'])->name('horarios.index');

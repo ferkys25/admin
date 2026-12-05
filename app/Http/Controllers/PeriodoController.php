@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class PeriodoController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
         $periodos = Periodo::withCount('paralelos')
             ->orderByDesc('fecha_inicio')

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Materia;
 use App\Models\Paralelo;
 use App\Models\Periodo;
-use App\Models\Profesor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
