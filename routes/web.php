@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\AulaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EstudianteController;
+use App\Http\Controllers\FranjaHorariaController;
+use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\MateriaController;
 use App\Http\Controllers\MiHorarioController;
 use App\Http\Controllers\ParaleloController;
@@ -50,10 +54,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     // Rutas para gestionar periodos academicos
     Route::resource('periodos', PeriodoController::class);
 
+    // Rutas para gestionar aulas y laboratorios
+    Route::resource('aulas', AulaController::class);
+
+    // Rutas para gestionar estudiantes y sus materias inscritas
+    Route::resource('estudiantes', EstudianteController::class);
+
+    // Rutas para gestionar las franjas horarias
+    Route::resource('franjas', FranjaHorariaController::class)->only(['index', 'create', 'store', 'destroy']);
+
     // Esta ruta responde a la peticion fetch para traer profesores de una materia
     Route::get('materias/{materia}/profesores', [ParaleloController::class, 'getProfesoresPorMateria'])
         ->name('materias.profesores');
 
     // Rutas para crear y ver paralelos
     Route::resource('paralelos', ParaleloController::class);
+
+    // Rutas del Core: generacion automatica de horarios con Welsh-Powell
+    Route::get('/horarios', [HorarioController::class, 'index'])->name('horarios.index');
+    Route::post('/horarios/generar', [HorarioController::class, 'generar'])->name('horarios.generar');
+    Route::post('/horarios/limpiar', [HorarioController::class, 'limpiar'])->name('horarios.limpiar');
 });

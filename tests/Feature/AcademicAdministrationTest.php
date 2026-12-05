@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Aula;
+use App\Models\Horario;
 use App\Models\Materia;
 use App\Models\Periodo;
 use App\Models\Profesor;
@@ -160,5 +162,44 @@ class AcademicAdministrationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['profesor_id']);
+    }
+
+    // Prueba que el algoritmo Welsh-Powell genere horarios sin choques de profesor ni aula
+    public function test_welsh_powell_generates_schedule_without_conflicts(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $periodo = Periodo::first();
+
+        $response = $this->actingAs($admin)->post('/admin/horarios/generar', [
+            'periodo_id' => $periodo->id,
+        ]);
+
+        $response->assertRedirect("/admin/horarios?periodo_id={$periodo->id}");
+
+        $horarios = Horario::with(['paralelo', 'aula', 'franja'])->get();
+        $this->assertGreaterThan(0, $horarios->count());
+
+        // Verificamos que ningun profesor tenga dos clases en la misma franja
+        $usosProfesor = [];
+        $usosAula = [];
+        foreach ($horarios as $h) {
+            $claveProf = $h->paralelo->profesor_id . '-' . $h->franja_id;
+            $claveAula = $h->aula_id . '-' . $h->franja_id;
+
+            $this->assertArrayNotHasKey($claveProf, $usosProfesor, 'Choque de profesor detectado');
+            $this->assertArrayNotHasKey($claveAula, $usosAula, 'Choque de aula detectado');
+
+            $usosProfesor[$claveProf] = true;
+            $usosAula[$claveAula] = true;
+        }
+    }
+
+    // Prueba que un estudiante pueda ver su horario sin errores
+    public function test_student_can_view_mi_horario_with_generated_blocks(): void
+    {
+        $estudiante = User::where('role', 'estudiante')->first();
+
+        $response = $this->actingAs($estudiante)->get('/mi-horario');
+        $response->assertStatus(200);
     }
 }

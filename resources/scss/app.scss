@@ -1,0 +1,117 @@
+// Importamos las variables y los mixins que creamos
+@import 'variables';
+@import 'mixins';
+
+// Bloque BEM para la barra lateral de navegacion
+.udla-sidebar {
+    width: $ancho-sidebar;
+    min-height: 100vh;
+
+    &__marca {
+        display: flex;
+        align-items: center;
+        color: $color-blanco;
+        text-decoration: none;
+        margin-bottom: 1rem;
+    }
+
+    &__link {
+        color: $color-blanco;
+        border-radius: 6px;
+        margin-bottom: 4px;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: $color-blanco;
+        }
+
+        // Modificador para marcar la pagina actual
+        &--activo {
+            background-color: $color-udla !important;
+            color: $color-blanco !important;
+        }
+    }
+}
+
+// Bloque BEM para los botones principales
+.udla-btn {
+    &--primario {
+        @include boton-udla($color-udla, $color-udla-oscuro);
+    }
+}
+
+// Bloque BEM para las tarjetas del panel
+.udla-tarjeta {
+    @include caja-suave($radio-borde);
+
+    &__cabecera {
+        background-color: $color-blanco;
+        border-bottom: 1px solid $color-borde;
+        padding: 0.9rem 1.25rem;
+        font-weight: 600;
+    }
+
+    &__cuerpo {
+        padding: 1.25rem;
+    }
+}
+
+// Bloque BEM para la pantalla de inicio de sesion
+.udla-login {
+    background-color: $color-fondo;
+    min-height: 100vh;
+    padding: 1rem;
+    @include centrar-flex(row);
+
+    &__caja {
+        max-width: 440px;
+        width: 100%;
+    }
+
+    &__cabecera {
+        background-color: #1e293b;
+        color: $color-blanco;
+        text-align: center;
+        padding: 1.5rem;
+    }
+}
+
+// Bloque BEM para la cuadricula semanal de horarios
+.udla-horario {
+    &__franja {
+        background-color: #f8fafc;
+        font-weight: 600;
+        color: $color-texto;
+        white-space: nowrap;
+    }
+
+    &__libre {
+        color: $color-texto-suave;
+        font-size: 0.85rem;
+    }
+
+    &__clase {
+        margin-bottom: 4px;
+
+        // Modificador para materia teorica
+        &--teorica {
+            @include celda-clase($color-teorica-fondo, $color-teorica-borde);
+        }
+
+        // Modificador para materia de laboratorio
+        &--lab {
+            @include celda-clase($color-lab-fondo, $color-lab-borde);
+        }
+    }
+
+    &__titulo {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: $color-texto;
+    }
+
+    &__detalle {
+        font-size: 0.75rem;
+        color: $color-texto-suave;
+    }
+}

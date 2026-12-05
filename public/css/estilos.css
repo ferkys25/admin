@@ -1,0 +1,137 @@
+/* Estilos compilados desde resources/scss usando metodologia BEM y mixins */
+
+/* Bloque BEM para la barra lateral */
+.udla-sidebar {
+    width: 250px;
+    min-height: 100vh;
+}
+
+.udla-sidebar__marca {
+    display: flex;
+    align-items: center;
+    color: #ffffff;
+    text-decoration: none;
+    margin-bottom: 1rem;
+}
+
+.udla-sidebar__link {
+    color: #ffffff;
+    border-radius: 6px;
+    margin-bottom: 4px;
+}
+
+.udla-sidebar__link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.udla-sidebar__link--activo {
+    background-color: #8a1538 !important;
+    color: #ffffff !important;
+}
+
+/* Bloque BEM para los botones con color institucional */
+.udla-btn--primario,
+.btn-udla {
+    background-color: #8a1538;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.udla-btn--primario:hover,
+.btn-udla:hover {
+    background-color: #6d0f2b;
+    color: #ffffff;
+}
+
+.bg-udla {
+    background-color: #8a1538 !important;
+}
+
+/* Bloque BEM para tarjetas */
+.udla-tarjeta {
+    background-color: #ffffff;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.udla-tarjeta__cabecera {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.9rem 1.25rem;
+    font-weight: 600;
+}
+
+.udla-tarjeta__cuerpo {
+    padding: 1.25rem;
+}
+
+/* Bloque BEM para el login */
+.udla-login {
+    background-color: #f1f5f9;
+    min-height: 100vh;
+    padding: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.udla-login__caja {
+    max-width: 440px;
+    width: 100%;
+}
+
+.udla-login__cabecera {
+    background-color: #1e293b;
+    color: #ffffff;
+    text-align: center;
+    padding: 1.5rem;
+}
+
+/* Bloque BEM para la cuadricula de horarios */
+.udla-horario__franja {
+    background-color: #f8fafc;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+.udla-horario__libre {
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.udla-horario__clase {
+    margin-bottom: 4px;
+}
+
+.udla-horario__clase--teorica {
+    background-color: #dbeafe;
+    border-left: 4px solid #3b82f6;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: left;
+}
+
+.udla-horario__clase--lab {
+    background-color: #dcfce7;
+    border-left: 4px solid #22c55e;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: left;
+}
+
+.udla-horario__titulo {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #1e293b;
+}
+
+.udla-horario__detalle {
+    font-size: 0.75rem;
+    color: #64748b;
+}

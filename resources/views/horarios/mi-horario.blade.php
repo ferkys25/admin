@@ -10,24 +10,22 @@
             <i class="bi bi-shield-lock-fill me-1"></i> Modo Solo Lectura (Usuario: {{ $user->name }})
         </h5>
         <p class="mb-0 small">
-            Tu rol es <strong>{{ strtoupper($user->role) }}</strong>. El sistema restringio el acceso a la administracion; solo tienes permisos para consultar horarios.
+            Tu rol es <strong>{{ strtoupper($user->role) }}</strong>. El sistema restringió el acceso a la administración; solo tienes permisos para consultar horarios.
         </p>
     </div>
-    <!-- Si quien entra es admin le mostramos boton para regresar a su panel -->
     @if($user->role === 'admin')
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-udla btn-sm">Volver al Panel Admin</a>
+        <a href="{{ route('admin.dashboard') }}" class="btn udla-btn--primario btn-sm">Volver al Panel Admin</a>
     @endif
 </div>
 
 <div class="row">
     <!-- Tarjeta izquierda con la lista de materias asignadas -->
     <div class="col-md-4 mb-3">
-        <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white fw-bold">
-                <i class="bi bi-book me-1 text-danger"></i> Carga Académica Registrada
+        <div class="udla-tarjeta h-100">
+            <div class="udla-tarjeta__cabecera">
+                <i class="bi bi-book me-1 text-danger"></i> Carga Académica ({{ $periodoActual->nombre ?? 'Actual' }})
             </div>
             <ul class="list-group list-group-flush">
-                <!-- Mostramos las materias cursadas o dictadas -->
                 @forelse($paralelos as $paralelo)
                     <li class="list-group-item">
                         <div class="fw-bold">{{ $paralelo->materia->nombre }}</div>
@@ -39,7 +37,6 @@
                         </div>
                     </li>
                 @empty
-                    <!-- Si no tiene materias en este ciclo -->
                     <li class="list-group-item text-center text-muted py-3">
                         No hay materias asignadas en este ciclo.
                     </li>
@@ -48,60 +45,54 @@
         </div>
     </div>
 
-    <!-- Tarjeta derecha con la cuadricula de horario semanal -->
+    <!-- Tarjeta derecha con el horario real generado por Welsh-Powell -->
     <div class="col-md-8 mb-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-calendar-week me-1 text-danger"></i> Cuadrícula Semanal (Vista de Clases)</span>
-                <span class="badge bg-secondary">Previsualización</span>
+        <div class="udla-tarjeta">
+            <div class="udla-tarjeta__cabecera d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-week me-1 text-danger"></i> Mi Cuadrícula Semanal</span>
+                <span class="badge bg-success bg-opacity-10 text-success">Generado en BD</span>
             </div>
-            <div class="card-body p-2">
+            <div class="udla-tarjeta__cuerpo p-2">
                 <div class="table-responsive">
-                    <table class="table table-bordered text-center align-middle mb-0 small">
+                    <table class="table table-bordered text-center align-middle mb-0 small udla-horario">
                         <thead class="table-light">
                             <tr>
                                 <th>Horario</th>
-                                <th>Lunes</th>
-                                <th>Martes</th>
-                                <th>Miércoles</th>
-                                <th>Jueves</th>
-                                <th>Viernes</th>
+                                @foreach($dias as $dia)
+                                    <th>{{ $dia }}</th>
+                                @endforeach
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Franja de la manana 07:00 a 09:00 -->
-                            <tr>
-                                <td class="fw-bold table-light">07:00 - 09:00</td>
-                                <td class="bg-primary text-white fw-bold p-2">Estructuras de Datos<br><small>Aula T-101</small></td>
-                                <td class="text-muted">Libre</td>
-                                <td class="bg-primary text-white fw-bold p-2">Estructuras de Datos<br><small>Aula T-101</small></td>
-                                <td class="text-muted">Libre</td>
-                                <td class="text-muted">Libre</td>
-                            </tr>
-                            <!-- Franja de 09:00 a 11:00 -->
-                            <tr>
-                                <td class="fw-bold table-light">09:00 - 11:00</td>
-                                <td class="text-muted">Libre</td>
-                                <td class="bg-success text-white fw-bold p-2">Sistemas Operativos<br><small>Lab L-204</small></td>
-                                <td class="text-muted">Libre</td>
-                                <td class="bg-success text-white fw-bold p-2">Sistemas Operativos<br><small>Lab L-204</small></td>
-                                <td class="text-muted">Libre</td>
-                            </tr>
-                            <!-- Franja de 11:00 a 13:00 -->
-                            <tr>
-                                <td class="fw-bold table-light">11:00 - 13:00</td>
-                                <td class="bg-warning text-dark fw-bold p-2">Bases de Datos<br><small>Aula T-205</small></td>
-                                <td class="text-muted">Libre</td>
-                                <td class="bg-warning text-dark fw-bold p-2">Bases de Datos<br><small>Aula T-205</small></td>
-                                <td class="text-muted">Libre</td>
-                                <td class="text-muted">Libre</td>
-                            </tr>
+                            @forelse($horasUnicas as $rangoHora)
+                                <tr>
+                                    <td class="udla-horario__franja">{{ $rangoHora }}</td>
+                                    @foreach($dias as $dia)
+                                        @php
+                                            $clases = $horarios->filter(function ($h) use ($dia, $rangoHora) {
+                                                $rango = substr((string) $h->franja->hora_inicio, 0, 5) . ' - ' . substr((string) $h->franja->hora_fin, 0, 5);
+                                                return $h->franja->dia_semana === $dia && $rango === $rangoHora;
+                                            });
+                                        @endphp
+                                        <td>
+                                            @forelse($clases as $clase)
+                                                <div class="udla-horario__clase {{ $clase->aula->tipo === 'laboratorio' ? 'udla-horario__clase--lab' : 'udla-horario__clase--teorica' }}">
+                                                    <div class="udla-horario__titulo">{{ $clase->paralelo->materia->nombre }}</div>
+                                                    <div class="udla-horario__detalle">Paralelo {{ $clase->paralelo->numero }} • {{ $clase->aula->nombre }}</div>
+                                                </div>
+                                            @empty
+                                                <span class="udla-horario__libre">Libre</span>
+                                            @endforelse
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center py-3 text-muted">Aún no se han generado horarios para este período.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
-                </div>
-                <!-- Nota informativa -->
-                <div class="text-muted small mt-2 px-2">
-                    <i class="bi bi-info-circle me-1"></i> Esta es la cuadrícula resultante que los profesores y alumnos consultan en su perfil.
                 </div>
             </div>
         </div>

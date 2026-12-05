@@ -2,12 +2,17 @@
 
 namespace Database\Seeders;
 
+use App\Models\Aula;
+use App\Models\Estudiante;
+use App\Models\FranjaHoraria;
 use App\Models\Materia;
 use App\Models\Paralelo;
 use App\Models\Periodo;
 use App\Models\Profesor;
 use App\Models\User;
+use App\Services\GeneradorHorarioService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -196,5 +201,71 @@ class DatabaseSeeder extends Seeder
                 'numero' => '1',
             ]
         );
+
+        // Aulas y laboratorios disponibles
+        Aula::firstOrCreate(['nombre' => 'Aula T-101'], ['capacidad' => 40, 'tipo' => 'teorica']);
+        Aula::firstOrCreate(['nombre' => 'Aula T-205'], ['capacidad' => 35, 'tipo' => 'teorica']);
+        Aula::firstOrCreate(['nombre' => 'Lab L-204'], ['capacidad' => 30, 'tipo' => 'laboratorio']);
+        Aula::firstOrCreate(['nombre' => 'Lab L-301'], ['capacidad' => 30, 'tipo' => 'laboratorio']);
+
+        // Franjas horarias de Lunes a Viernes (bloques de 2 horas)
+        $dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes'];
+        $bloques = [
+            ['07:00', '09:00'],
+            ['09:00', '11:00'],
+            ['11:00', '13:00'],
+        ];
+
+        foreach ($bloques as $bloque) {
+            foreach ($dias as $dia) {
+                FranjaHoraria::firstOrCreate([
+                    'dia_semana' => $dia,
+                    'hora_inicio' => $bloque[0],
+                    'hora_fin' => $bloque[1],
+                ]);
+            }
+        }
+
+        // Estudiantes de prueba (el primero coincide con el usuario estudiante del login)
+        $est1 = Estudiante::firstOrCreate(
+            ['cedula' => '1717283921'],
+            [
+                'nombre' => 'Ana Paula',
+                'apellido' => 'Vaca',
+                'correo' => 'estudiante@udla.edu.ec',
+            ]
+        );
+
+        $est2 = Estudiante::firstOrCreate(
+            ['cedula' => '1710034065'],
+            [
+                'nombre' => 'Mateo',
+                'apellido' => 'Rojas Silva',
+                'correo' => 'mrojas@udla.edu.ec',
+            ]
+        );
+
+        // Inscribimos materias en estudiante_materia para el periodo 1
+        foreach ([$materia1->id, $materia2->id, $materia3->id] as $matId) {
+            DB::table('estudiante_materia')->insertOrIgnore([
+                'estudiante_id' => $est1->id,
+                'materia_id' => $matId,
+                'periodo_id' => $periodo1->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        DB::table('estudiante_materia')->insertOrIgnore([
+            'estudiante_id' => $est2->id,
+            'materia_id' => $materia1->id,
+            'periodo_id' => $periodo1->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Ejecutamos el algoritmo Welsh-Powell para dejar generado el primer horario de ejemplo
+        $generador = new GeneradorHorarioService();
+        $generador->generarParaPeriodo($periodo1->id);
     }
 }
