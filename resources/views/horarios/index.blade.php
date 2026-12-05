@@ -1,50 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'Generador de Horarios (Core)')
+@section('title', 'Horarios')
 
 @section('content')
-<!-- Encabezado del modulo principal -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h3 class="fw-bold text-dark mb-1">
-            <i class="bi bi-calendar-check text-danger me-2"></i>Generador de Horarios (Welsh-Powell)
+            <i class="bi bi-calendar-check text-danger me-2"></i>Horarios
         </h3>
-        <p class="text-muted mb-0">Genera automáticamente el horario sin choques de profesores, aulas ni estudiantes.</p>
+        <p class="text-muted mb-0">Generación y consulta de horarios por período académico.</p>
     </div>
 </div>
 
-<!-- Panel de control para elegir el periodo y ejecutar el algoritmo -->
+<!-- Selector de periodo y botones para generar o limpiar -->
 <div class="udla-tarjeta mb-4">
     <div class="udla-tarjeta__cuerpo">
         <div class="row g-3 align-items-end">
-            <!-- Selector para ver los horarios de un periodo -->
             <div class="col-md-5">
-                <form action="{{ route('horarios.index') }}" method="GET" class="d-flex gap-2">
-                    <div class="flex-grow-1">
-                        <label for="periodo_id" class="form-label fw-bold small">Período Académico:</label>
-                        <select name="periodo_id" id="periodo_id" class="form-select" onchange="this.form.submit()">
-                            @foreach($periodos as $p)
-                                <option value="{{ $p->id }}" {{ $periodoId == $p->id ? 'selected' : '' }}>
-                                    {{ $p->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                <form action="{{ route('horarios.index') }}" method="GET">
+                    <label for="periodo_id" class="form-label fw-bold small">Período Académico:</label>
+                    <select name="periodo_id" id="periodo_id" class="form-select" onchange="this.form.submit()">
+                        @foreach($periodos as $p)
+                            <option value="{{ $p->id }}" {{ $periodoId == $p->id ? 'selected' : '' }}>
+                                {{ $p->nombre }}
+                            </option>
+                        @endforeach
+                    </select>
                 </form>
             </div>
 
-            <!-- Botones para generar o limpiar el horario del periodo elegido -->
             <div class="col-md-7 d-flex gap-2 justify-content-md-end">
                 @if($periodoId)
                     <form action="{{ route('horarios.generar') }}" method="POST">
                         @csrf
                         <input type="hidden" name="periodo_id" value="{{ $periodoId }}">
                         <button type="submit" class="btn udla-btn--primario px-4">
-                            <i class="bi bi-cpu me-1"></i> Generar Horario Automático
+                            <i class="bi bi-calendar-plus me-1"></i> Generar Horario
                         </button>
                     </form>
 
-                    <form action="{{ route('horarios.limpiar') }}" method="POST" onsubmit="return confirm('¿Seguro que deseas borrar el horario generado de este período?');">
+                    <form action="{{ route('horarios.limpiar') }}" method="POST" onsubmit="return confirm('¿Seguro que deseas borrar el horario de este período?');">
                         @csrf
                         <input type="hidden" name="periodo_id" value="{{ $periodoId }}">
                         <button type="submit" class="btn btn-outline-danger">
@@ -60,7 +55,7 @@
 <!-- Cuadricula semanal con los horarios generados -->
 <div class="udla-tarjeta">
     <div class="udla-tarjeta__cabecera d-flex justify-content-between align-items-center">
-        <span><i class="bi bi-calendar-week text-danger me-2"></i>Horario General Generado ({{ $horarios->count() }} bloques asignados)</span>
+        <span><i class="bi bi-calendar-week text-danger me-2"></i>Horario Semanal ({{ $horarios->count() }} bloques)</span>
         <div class="small fw-normal">
             <span class="badge bg-primary bg-opacity-25 text-primary me-1">Teórica</span>
             <span class="badge bg-success bg-opacity-25 text-success">Laboratorio</span>
@@ -83,7 +78,6 @@
                             <td class="udla-horario__franja">{{ $rangoHora }}</td>
                             @foreach($dias as $dia)
                                 @php
-                                    // Buscamos todas las clases que cayeron en este dia y hora
                                     $clases = $horarios->filter(function ($h) use ($dia, $rangoHora) {
                                         $rango = substr((string) $h->franja->hora_inicio, 0, 5) . ' - ' . substr((string) $h->franja->hora_fin, 0, 5);
                                         return $h->franja->dia_semana === $dia && $rango === $rangoHora;
@@ -110,9 +104,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4 text-muted">
-                                No hay franjas horarias configuradas todavía.
-                            </td>
+                            <td colspan="6" class="text-center py-4 text-muted">No hay franjas horarias registradas.</td>
                         </tr>
                     @endforelse
                 </tbody>

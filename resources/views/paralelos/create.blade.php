@@ -1,35 +1,28 @@
 @extends('layouts.app')
 
-@section('title', 'Asignar Paralelo')
+@section('title', 'Nuevo Paralelo')
 
 @section('content')
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="fw-bold text-dark mb-0">
-                <i class="bi bi-diagram-3 text-danger me-2"></i>Nueva Asignación de Paralelo
+                <i class="bi bi-diagram-3 text-danger me-2"></i>Nuevo Paralelo
             </h4>
             <a href="{{ route('paralelos.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Volver a la Lista
+                <i class="bi bi-arrow-left"></i> Volver
             </a>
         </div>
 
-        <!-- Explicación amigable -->
-        <div class="alert alert-info border-0 shadow-sm mb-3">
-            <i class="bi bi-info-circle-fill me-1"></i>
-            <strong>Dropdowns Dependientes (Fetch):</strong> Al seleccionar una Materia, el campo de Profesor se llenará automáticamente solo con los docentes habilitados para esa materia en la base de datos.
-        </div>
-
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
+        <div class="udla-tarjeta">
+            <div class="udla-tarjeta__cuerpo">
                 <form action="{{ route('paralelos.store') }}" method="POST">
                     @csrf
 
-                    <!-- 1. Período -->
                     <div class="mb-3">
-                        <label for="periodo_id" class="form-label fw-bold">1. Período Académico *</label>
+                        <label for="periodo_id" class="form-label fw-bold">Período Académico *</label>
                         <select name="periodo_id" id="periodo_id" class="form-select @error('periodo_id') is-invalid @enderror" required>
-                            <option value="">-- Seleccione un Período --</option>
+                            <option value="">-- Seleccione un período --</option>
                             @foreach($periodos as $periodo)
                                 <option value="{{ $periodo->id }}" {{ old('periodo_id') == $periodo->id ? 'selected' : '' }}>
                                     {{ $periodo->nombre }}
@@ -41,11 +34,10 @@
                         @enderror
                     </div>
 
-                    <!-- 2. Materia -->
                     <div class="mb-3">
-                        <label for="materia_id" class="form-label fw-bold">2. Materia *</label>
+                        <label for="materia_id" class="form-label fw-bold">Materia *</label>
                         <select name="materia_id" id="materia_id" class="form-select @error('materia_id') is-invalid @enderror" required>
-                            <option value="">-- Seleccione una Materia --</option>
+                            <option value="">-- Seleccione una materia --</option>
                             @foreach($materias as $materia)
                                 <option value="{{ $materia->id }}" {{ old('materia_id') == $materia->id ? 'selected' : '' }}>
                                     [{{ $materia->codigo }}] {{ $materia->nombre }} ({{ ucfirst($materia->tipo_aula) }})
@@ -57,24 +49,20 @@
                         @enderror
                     </div>
 
-                    <!-- 3. Profesor (Se actualiza con JavaScript) -->
                     <div class="mb-3">
-                        <label for="profesor_id" class="form-label fw-bold">3. Profesor Habilitado *</label>
+                        <label for="profesor_id" class="form-label fw-bold">Profesor *</label>
                         <select name="profesor_id" id="profesor_id" class="form-select @error('profesor_id') is-invalid @enderror" required disabled>
-                            <option value="">-- Primero elija una materia arriba --</option>
+                            <option value="">-- Seleccione una materia primero --</option>
                         </select>
-                        <div id="profesor-mensaje" class="form-text text-muted">
-                            Elija una materia para consultar los profesores habilitados.
-                        </div>
+                        <div id="profesor-mensaje" class="form-text text-muted"></div>
                         @error('profesor_id')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <!-- Número de Paralelo -->
                     <div class="mb-4">
-                        <label for="numero" class="form-label fw-bold">Número o Código de Paralelo *</label>
-                        <input type="text" name="numero" id="numero" class="form-control @error('numero') is-invalid @enderror" value="{{ old('numero', '1') }}" placeholder="Ej: 1, 2 o GR-1" required>
+                        <label for="numero" class="form-label fw-bold">Número de Paralelo *</label>
+                        <input type="text" name="numero" id="numero" class="form-control @error('numero') is-invalid @enderror" value="{{ old('numero', '1') }}" placeholder="Ej: 1, 2" required>
                         @error('numero')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -82,7 +70,7 @@
 
                     <div class="d-flex justify-content-end gap-2 border-top pt-3">
                         <a href="{{ route('paralelos.index') }}" class="btn btn-light">Cancelar</a>
-                        <button type="submit" class="btn btn-udla px-4">Guardar Paralelo</button>
+                        <button type="submit" class="btn udla-btn--primario px-4">Guardar Paralelo</button>
                     </div>
                 </form>
             </div>
@@ -93,45 +81,37 @@
 
 @push('scripts')
 <script>
-// Cuando el usuario cambia la materia seleccionada
+// Cuando el usuario cambia la materia, cargamos los profesores habilitados para ella
 document.getElementById('materia_id').addEventListener('change', function () {
     var materiaId = this.value;
     var selectProfesor = document.getElementById('profesor_id');
     var mensaje = document.getElementById('profesor-mensaje');
 
-    // Si no ha seleccionado ninguna materia dejamos el select bloqueado
     if (!materiaId) {
-        selectProfesor.innerHTML = '<option value="">-- Primero elija una materia arriba --</option>';
+        selectProfesor.innerHTML = '<option value="">-- Seleccione una materia primero --</option>';
         selectProfesor.disabled = true;
-        mensaje.textContent = 'Elija una materia para consultar los profesores habilitados.';
+        mensaje.textContent = '';
         return;
     }
 
-    // Mostramos un texto mientras consulta
-    selectProfesor.innerHTML = '<option value="">Cargando profesores...</option>';
+    selectProfesor.innerHTML = '<option value="">Cargando...</option>';
     selectProfesor.disabled = true;
-    mensaje.textContent = 'Buscando profesores en la base de datos...';
 
-    // Pedimos al servidor la lista de profesores de esa materia
     fetch('/admin/materias/' + materiaId + '/profesores')
         .then(function (response) {
             return response.json();
         })
         .then(function (data) {
             var profesores = data.profesores;
-
-            // Vaciamos el select para llenarlo de nuevo
             selectProfesor.innerHTML = '';
 
-            // Si esa materia no tiene docentes en la base
             if (profesores.length === 0) {
-                selectProfesor.innerHTML = '<option value="">-- No hay profesores para esta materia --</option>';
+                selectProfesor.innerHTML = '<option value="">-- No hay profesores habilitados --</option>';
                 selectProfesor.disabled = true;
-                mensaje.textContent = 'Atención: No hay docentes asociados a esta materia en la tabla pivote.';
+                mensaje.textContent = 'Esta materia no tiene profesores asignados todavía.';
             } else {
-                selectProfesor.innerHTML = '<option value="">-- Seleccione un profesor (' + profesores.length + ' disponibles) --</option>';
-                
-                // Recorremos los profesores y los anadimos como opciones
+                selectProfesor.innerHTML = '<option value="">-- Seleccione un profesor --</option>';
+
                 profesores.forEach(function (prof) {
                     var option = document.createElement('option');
                     option.value = prof.id;
@@ -139,14 +119,13 @@ document.getElementById('materia_id').addEventListener('change', function () {
                     selectProfesor.appendChild(option);
                 });
 
-                // Habilitamos el select para que el usuario pueda escoger
                 selectProfesor.disabled = false;
-                mensaje.textContent = 'Se encontraron ' + profesores.length + ' profesor(es) capacitados.';
+                mensaje.textContent = '';
             }
         })
         .catch(function (error) {
             console.error('Error:', error);
-            selectProfesor.innerHTML = '<option value="">Error al cargar profesores</option>';
+            selectProfesor.innerHTML = '<option value="">Error al cargar</option>';
         });
 });
 </script>

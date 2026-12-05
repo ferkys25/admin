@@ -3,54 +3,50 @@
 @section('title', 'Mi Horario')
 
 @section('content')
-<!-- Alerta que explica que el usuario esta en modo de solo lectura -->
-<div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h5 class="alert-heading fw-bold mb-1">
-            <i class="bi bi-shield-lock-fill me-1"></i> Modo Solo Lectura (Usuario: {{ $user->name }})
-        </h5>
-        <p class="mb-0 small">
-            Tu rol es <strong>{{ strtoupper($user->role) }}</strong>. El sistema restringió el acceso a la administración; solo tienes permisos para consultar horarios.
-        </p>
+        <h3 class="fw-bold text-dark mb-1">
+            <i class="bi bi-clock text-danger me-2"></i>Mi Horario
+        </h3>
+        <p class="text-muted mb-0">{{ $user->name }} • {{ $periodoActual->nombre ?? 'Período Actual' }}</p>
     </div>
     @if($user->role === 'admin')
-        <a href="{{ route('admin.dashboard') }}" class="btn udla-btn--primario btn-sm">Volver al Panel Admin</a>
+        <a href="{{ route('admin.dashboard') }}" class="btn udla-btn--primario btn-sm">Panel Principal</a>
     @endif
 </div>
 
 <div class="row">
-    <!-- Tarjeta izquierda con la lista de materias asignadas -->
+    <!-- Lista de materias asignadas o inscritas -->
     <div class="col-md-4 mb-3">
         <div class="udla-tarjeta h-100">
             <div class="udla-tarjeta__cabecera">
-                <i class="bi bi-book me-1 text-danger"></i> Carga Académica ({{ $periodoActual->nombre ?? 'Actual' }})
+                <i class="bi bi-book me-1 text-danger"></i> Mis Materias
             </div>
             <ul class="list-group list-group-flush">
                 @forelse($paralelos as $paralelo)
                     <li class="list-group-item">
                         <div class="fw-bold">{{ $paralelo->materia->nombre }}</div>
                         <div class="small text-muted">
-                            Código: {{ $paralelo->materia->codigo }} | Paralelo {{ $paralelo->numero }}
+                            {{ $paralelo->materia->codigo }} • Paralelo {{ $paralelo->numero }}
                         </div>
                         <div class="small text-secondary">
-                            Docente: {{ $paralelo->profesor->nombre_completo }}
+                            {{ $paralelo->profesor->nombre_completo }}
                         </div>
                     </li>
                 @empty
                     <li class="list-group-item text-center text-muted py-3">
-                        No hay materias asignadas en este ciclo.
+                        No hay materias asignadas en este período.
                     </li>
                 @endforelse
             </ul>
         </div>
     </div>
 
-    <!-- Tarjeta derecha con el horario real generado por Welsh-Powell -->
+    <!-- Cuadricula semanal de clases -->
     <div class="col-md-8 mb-3">
         <div class="udla-tarjeta">
-            <div class="udla-tarjeta__cabecera d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-calendar-week me-1 text-danger"></i> Mi Cuadrícula Semanal</span>
-                <span class="badge bg-success bg-opacity-10 text-success">Generado en BD</span>
+            <div class="udla-tarjeta__cabecera">
+                <i class="bi bi-calendar-week me-1 text-danger"></i> Horario Semanal
             </div>
             <div class="udla-tarjeta__cuerpo p-2">
                 <div class="table-responsive">

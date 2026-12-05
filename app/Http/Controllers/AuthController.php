@@ -41,12 +41,10 @@ class AuthController extends Controller
             // Si es admin entra al panel completo, si es otro entra a ver su horario
             $user = Auth::user();
             if ($user->role === 'admin') {
-                return redirect()->intended(route('admin.dashboard'))
-                    ->with('success', "Bienvenido Administrador, {$user->name}.");
+                return redirect()->intended(route('admin.dashboard'));
             }
 
-            return redirect()->intended(route('mi-horario'))
-                ->with('info', "Sesión iniciada como {$user->role}: {$user->name}.");
+            return redirect()->intended(route('mi-horario'));
         }
 
         // Si los datos no coinciden mostramos error en pantalla
