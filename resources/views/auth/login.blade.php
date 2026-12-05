@@ -37,7 +37,7 @@
                     @enderror
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label for="password" class="form-label fw-bold small">Contraseña</label>
                     <input type="password" name="password" id="password" class="form-control @error('password') is-invalid @enderror" placeholder="••••••••" required>
                     @error('password')
@@ -45,13 +45,39 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="btn udla-btn--primario w-100 py-2">
+                <button type="submit" class="btn udla-btn--primario w-100 py-2 mb-3">
                     <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
                 </button>
             </form>
+
+            <hr>
+
+            <!-- Botones rapidos para llenar el correo y clave segun el rol -->
+            <div class="text-center small text-muted mb-2 fw-bold">Acceso rápido por rol:</div>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-sm btn-outline-danger text-start d-flex justify-content-between align-items-center" onclick="setLogin('admin@udla.edu.ec', 'password123')">
+                    <span><i class="bi bi-shield-lock-fill me-1"></i> Admin: admin@udla.edu.ec</span>
+                    <span class="badge bg-danger">Admin</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-primary text-start d-flex justify-content-between align-items-center" onclick="setLogin('profesor@udla.edu.ec', 'password123')">
+                    <span><i class="bi bi-person-video3 me-1"></i> Profesor: profesor@udla.edu.ec</span>
+                    <span class="badge bg-primary">Profesor</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success text-start d-flex justify-content-between align-items-center" onclick="setLogin('estudiante@udla.edu.ec', 'password123')">
+                    <span><i class="bi bi-person-badge me-1"></i> Alumno: estudiante@udla.edu.ec</span>
+                    <span class="badge bg-success">Estudiante</span>
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
+<script>
+    // Llena los campos de correo y contrasena al hacer clic
+    function setLogin(correo, clave) {
+        document.getElementById('email').value = correo;
+        document.getElementById('password').value = clave;
+    }
+</script>
 </body>
 </html>
