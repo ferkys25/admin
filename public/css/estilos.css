@@ -1,7 +1,9 @@
-/* Estilos compilados desde resources/scss usando metodologia BEM y mixins */
+/* Este es el archivo CSS que realmente carga el navegador (sacado de resources/scss) */
+/* Si el profesor me pide cambiar un color o tamano en vivo, lo cambio aqui y recargo con F5 */
 
-/* Bloque BEM para la barra lateral */
+/* Barra lateral izquierda (bloque BEM: udla-sidebar) */
 .udla-sidebar {
+    /* Si quiero hacer el menu mas ancho o mas angosto, cambio este 250px */
     width: 250px;
     min-height: 100vh;
 }
@@ -25,12 +27,15 @@
     color: #ffffff;
 }
 
+/* Este modificador pinta el boton del menu de la pagina donde estamos parados */
+/* Si quiero que el menu activo sea azul en vez de rojo, cambio #8a1538 aqui */
 .udla-sidebar__link--activo {
     background-color: #8a1538 !important;
     color: #ffffff !important;
 }
 
-/* Bloque BEM para los botones con color institucional */
+/* Boton principal de guardar o generar (bloque BEM: udla-btn) */
+/* Si quiero cambiar el color de todos los botones principales, cambio #8a1538 y #6d0f2b */
 .udla-btn--primario,
 .btn-udla {
     background-color: #8a1538;
@@ -50,7 +55,7 @@
     background-color: #8a1538 !important;
 }
 
-/* Bloque BEM para tarjetas */
+/* Tarjetas blancas con sombra (bloque BEM: udla-tarjeta) */
 .udla-tarjeta {
     background-color: #ffffff;
     border-radius: 10px;
@@ -69,7 +74,7 @@
     padding: 1.25rem;
 }
 
-/* Bloque BEM para el login */
+/* Pantalla de inicio de sesion (bloque BEM: udla-login) */
 .udla-login {
     background-color: #f1f5f9;
     min-height: 100vh;
@@ -92,7 +97,7 @@
     padding: 1.5rem;
 }
 
-/* Bloque BEM para la cuadricula de horarios */
+/* Tabla semanal de horarios (bloque BEM: udla-horario) */
 .udla-horario__franja {
     background-color: #f8fafc;
     font-weight: 600;
@@ -109,6 +114,8 @@
     margin-bottom: 4px;
 }
 
+/* Color de las materias teoricas (azul) */
+/* Si quiero que las materias teoricas sean de otro color, cambio estos dos codigos hexadecimales */
 .udla-horario__clase--teorica {
     background-color: #dbeafe;
     border-left: 4px solid #3b82f6;
@@ -117,6 +124,8 @@
     text-align: left;
 }
 
+/* Color de las materias de laboratorio (verde) */
+/* Si quiero que los laboratorios sean naranjas o morados, cambio estos dos codigos aqui */
 .udla-horario__clase--lab {
     background-color: #dcfce7;
     border-left: 4px solid #22c55e;

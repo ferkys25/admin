@@ -10,11 +10,12 @@ use App\Models\Periodo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-// Controlador para la vista de solo lectura de profesores y estudiantes
+// Controlador de la pantalla Mi Horario que ven los profesores y estudiantes
 class MiHorarioController extends Controller
 {
     public function index()
     {
+        // Obtenemos el usuario que inicio sesion y el periodo mas reciente
         $user = Auth::user();
         $periodoActual = Periodo::orderByDesc('fecha_inicio')->first();
 
@@ -22,8 +23,8 @@ class MiHorarioController extends Controller
         $horarios = collect();
 
         if ($periodoActual) {
+            // Si quien entro es profesor, buscamos los paralelos donde el da clases (comparando el correo)
             if ($user->role === 'profesor') {
-                // Buscamos los paralelos donde este profesor da clases
                 $paralelos = Paralelo::with(['materia', 'periodo', 'profesor'])
                     ->where('periodo_id', $periodoActual->id)
                     ->whereHas('profesor', function ($query) use ($user) {
@@ -31,9 +32,10 @@ class MiHorarioController extends Controller
                     })
                     ->get();
             } elseif ($user->role === 'estudiante') {
-                // Buscamos al estudiante por su correo y vemos que materias inscribio
+                // Si quien entro es estudiante, lo buscamos por su correo en la tabla estudiantes
                 $estudiante = Estudiante::where('correo', $user->email)->first();
 
+                // Si existe, vemos que materias inscribio en estudiante_materia y traemos esos paralelos
                 if ($estudiante) {
                     $materiasIds = DB::table('estudiante_materia')
                         ->where('estudiante_id', $estudiante->id)
@@ -47,7 +49,7 @@ class MiHorarioController extends Controller
                 }
             }
 
-            // Si no esta vinculado todavia o es admin mirando, mostramos los del periodo
+            // Si no tiene materias vinculadas todavia (o si el admin entro a mirar), mostramos algunos del periodo
             if ($paralelos->isEmpty()) {
                 $paralelos = Paralelo::with(['materia', 'periodo', 'profesor'])
                     ->where('periodo_id', $periodoActual->id)
@@ -55,12 +57,14 @@ class MiHorarioController extends Controller
                     ->get();
             }
 
-            // Traemos los horarios reales generados por Welsh-Powell para esos paralelos
+            // Buscamos en la tabla horarios los bloques generados para esos paralelos
             $horarios = Horario::with(['paralelo.materia', 'paralelo.profesor', 'aula', 'franja'])
                 ->whereIn('paralelo_id', $paralelos->pluck('id'))
                 ->get();
         }
 
+        // Dias y horas para armar la cuadricula semanal igual que en la vista del admin
+        // Si quiero agregar Sabado aqui tambien, lo agrego a este arreglo
         $dias = ['Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes'];
         $franjas = FranjaHoraria::orderBy('hora_inicio')->get();
         $horasUnicas = $franjas->map(function ($f) {

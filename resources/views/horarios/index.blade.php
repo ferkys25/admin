@@ -3,6 +3,7 @@
 @section('title', 'Horarios')
 
 @section('content')
+<!-- Titulo principal de la pantalla de horarios -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h3 class="fw-bold text-dark mb-1">
@@ -12,10 +13,11 @@
     </div>
 </div>
 
-<!-- Selector de periodo y botones para generar o limpiar -->
+<!-- Cajita blanca donde elegimos el periodo y presionamos Generar Horario -->
 <div class="udla-tarjeta mb-4">
     <div class="udla-tarjeta__cuerpo">
         <div class="row g-3 align-items-end">
+            <!-- Cuando cambiamos el periodo en este select, recarga la pagina mostrando ese periodo -->
             <div class="col-md-5">
                 <form action="{{ route('horarios.index') }}" method="GET">
                     <label for="periodo_id" class="form-label fw-bold small">Período Académico:</label>
@@ -29,6 +31,7 @@
                 </form>
             </div>
 
+            <!-- Botones de accion: Generar llama a HorarioController@generar y Limpiar borra los horarios -->
             <div class="col-md-7 d-flex gap-2 justify-content-md-end">
                 @if($periodoId)
                     <form action="{{ route('horarios.generar') }}" method="POST">
@@ -52,7 +55,7 @@
     </div>
 </div>
 
-<!-- Cuadricula semanal con los horarios generados -->
+<!-- Tabla semanal donde se dibujan todos los bloques generados -->
 <div class="udla-tarjeta">
     <div class="udla-tarjeta__cabecera d-flex justify-content-between align-items-center">
         <span><i class="bi bi-calendar-week text-danger me-2"></i>Horario Semanal ({{ $horarios->count() }} bloques)</span>
@@ -67,23 +70,28 @@
                 <thead class="table-light">
                     <tr>
                         <th>Franja</th>
+                        <!-- Dibujamos una columna por cada dia que mando el controlador -->
                         @foreach($dias as $dia)
                             <th>{{ $dia }}</th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody>
+                    <!-- Por cada fila de hora (ej: 07:00 - 09:00) revisamos cada dia -->
                     @forelse($horasUnicas as $rangoHora)
                         <tr>
                             <td class="udla-horario__franja">{{ $rangoHora }}</td>
                             @foreach($dias as $dia)
                                 @php
+                                    // Filtramos para sacar solo las clases que cayeron en este dia y en esta hora
                                     $clases = $horarios->filter(function ($h) use ($dia, $rangoHora) {
                                         $rango = substr((string) $h->franja->hora_inicio, 0, 5) . ' - ' . substr((string) $h->franja->hora_fin, 0, 5);
                                         return $h->franja->dia_semana === $dia && $rango === $rangoHora;
                                     });
                                 @endphp
                                 <td>
+                                    <!-- Si hay clases en esta celda, las pintamos azul o verde segun el tipo de aula -->
+                                    <!-- Si quiero cambiar los colores de estas cajitas, los cambio en public/css/estilos.css -->
                                     @forelse($clases as $clase)
                                         <div class="udla-horario__clase {{ $clase->aula->tipo === 'laboratorio' ? 'udla-horario__clase--lab' : 'udla-horario__clase--teorica' }}">
                                             <div class="udla-horario__titulo">
@@ -97,6 +105,7 @@
                                             </div>
                                         </div>
                                     @empty
+                                        <!-- Si ninguna clase cayo en esta hora mostramos Libre -->
                                         <span class="udla-horario__libre">Libre</span>
                                     @endforelse
                                 </td>

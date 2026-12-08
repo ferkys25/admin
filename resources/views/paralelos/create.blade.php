@@ -81,12 +81,15 @@
 
 @push('scripts')
 <script>
-// Cuando el usuario cambia la materia, cargamos los profesores habilitados para ella
+// Este pedazo de javascript se ejecuta cuando el usuario elige otra materia en el select
 document.getElementById('materia_id').addEventListener('change', function () {
+    // Guardamos el id de la materia que acaban de elegir
     var materiaId = this.value;
+    // Agarramos el select de profesores y el texto de abajo para irlos cambiando
     var selectProfesor = document.getElementById('profesor_id');
     var mensaje = document.getElementById('profesor-mensaje');
 
+    // Si volvieron a dejar la opcion vacia, bloqueamos otra vez el select de profesores
     if (!materiaId) {
         selectProfesor.innerHTML = '<option value="">-- Seleccione una materia primero --</option>';
         selectProfesor.disabled = true;
@@ -94,36 +97,47 @@ document.getElementById('materia_id').addEventListener('change', function () {
         return;
     }
 
+    // Mientras consulta al servidor mostramos Cargando
     selectProfesor.innerHTML = '<option value="">Cargando...</option>';
     selectProfesor.disabled = true;
 
+    // Fetch le pregunta por detras a Laravel que profesores pueden dar esa materia (sin recargar la pagina)
     fetch('/admin/materias/' + materiaId + '/profesores')
         .then(function (response) {
+            // Convertimos la respuesta que llego en formato JSON para poder leerla en javascript
             return response.json();
         })
         .then(function (data) {
+            // Aqui viene la lista de profesores desde ParaleloController@getProfesoresPorMateria
             var profesores = data.profesores;
+            // Limpiamos las opciones viejas del select
             selectProfesor.innerHTML = '';
 
+            // Si esa materia no tiene ningun profesor asignado en profesor_materia, avisamos
             if (profesores.length === 0) {
                 selectProfesor.innerHTML = '<option value="">-- No hay profesores habilitados --</option>';
                 selectProfesor.disabled = true;
                 mensaje.textContent = 'Esta materia no tiene profesores asignados todavía.';
             } else {
+                // Ponemos la primera opcion por defecto
                 selectProfesor.innerHTML = '<option value="">-- Seleccione un profesor --</option>';
 
+                // Recorremos cada profesor y creamos una etiqueta <option> dentro del select
                 profesores.forEach(function (prof) {
                     var option = document.createElement('option');
                     option.value = prof.id;
+                    // Si quiero cambiar como se ve el texto de cada profesor en la lista, cambio esta linea
                     option.textContent = prof.apellido + ' ' + prof.nombre + ' (' + prof.cedula + ')';
                     selectProfesor.appendChild(option);
                 });
 
+                // Quitamos el bloqueo para que el usuario ya pueda elegir profesor
                 selectProfesor.disabled = false;
                 mensaje.textContent = '';
             }
         })
         .catch(function (error) {
+            // Si algo fallo con la conexion o el servidor, lo mostramos en consola
             console.error('Error:', error);
             selectProfesor.innerHTML = '<option value="">Error al cargar</option>';
         });

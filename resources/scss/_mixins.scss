@@ -1,4 +1,6 @@
-// Mixin para darle sombra suave y bordes redondeados a las tarjetas
+// Un mixin es como una receta de estilos que podemos reutilizar en varias clases sin repetir codigo
+
+// Receta para hacer una tarjeta blanca con borde suave y sombra ligera
 @mixin caja-suave($radio: 10px) {
     background-color: #ffffff;
     border-radius: $radio;
@@ -6,7 +8,7 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
-// Mixin para crear botones con el color institucional y efecto hover
+// Receta para botones: recibe el color normal y el color cuando pasas el mouse encima
 @mixin boton-udla($fondo, $fondo-hover) {
     background-color: $fondo;
     color: #ffffff;
@@ -20,7 +22,7 @@
     }
 }
 
-// Mixin para centrar contenido con flexbox
+// Receta para centrar algo tanto horizontal como verticalmente usando flexbox
 @mixin centrar-flex($direccion: row) {
     display: flex;
     flex-direction: $direccion;
@@ -28,7 +30,7 @@
     justify-content: center;
 }
 
-// Mixin para pintar una celda de horario segun el tipo de aula
+// Receta para pintar una celda del horario: recibe el color de fondo y el color de la rayita izquierda
 @mixin celda-clase($fondo, $borde) {
     background-color: $fondo;
     border-left: 4px solid $borde;

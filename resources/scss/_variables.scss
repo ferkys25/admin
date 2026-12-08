@@ -1,4 +1,5 @@
-// Colores principales de la universidad
+// Aqui guardamos todos los colores y tamanos principales en un solo lugar
+// Si quiero cambiar el color rojo de toda la universidad por otro, solo cambio $color-udla aqui y en estilos.css
 $color-udla: #8a1538;
 $color-udla-oscuro: #6d0f2b;
 $color-fondo: #f1f5f9;
@@ -7,12 +8,15 @@ $color-borde: #e2e8f0;
 $color-texto: #1e293b;
 $color-texto-suave: #64748b;
 
-// Colores para las clases en la tabla de horarios
+// Colores de las cajitas de clase en la tabla de horarios
+// Si quiero que las materias teoricas tengan otro color, cambio estas dos lineas
 $color-teorica-fondo: #dbeafe;
 $color-teorica-borde: #3b82f6;
+
+// Si quiero que las materias de laboratorio tengan otro color, cambio estas dos lineas
 $color-lab-fondo: #dcfce7;
 $color-lab-borde: #22c55e;
 
-// Tamanos base
+// Ancho de la barra lateral izquierda y redondeado de las tarjetas
 $ancho-sidebar: 250px;
 $radio-borde: 10px;
