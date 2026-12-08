@@ -28,6 +28,14 @@ class Materia extends Model
                     ->withTimestamps();
     }
 
+    // Estudiantes que cursan esta materia (desde la tabla estudiante_materia)
+    public function estudiantes(): BelongsToMany
+    {
+        return $this->belongsToMany(Estudiante::class, 'estudiante_materia')
+                    ->withPivot('periodo_id')
+                    ->withTimestamps();
+    }
+
     // Paralelos que se han abierto para esta materia
     public function paralelos(): HasMany
     {

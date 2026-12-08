@@ -50,6 +50,7 @@
                         <th>Horas Semanales</th>
                         <th>Tipo de Aula</th>
                         <th>Profesores Habilitados</th>
+                        <th>Estudiantes Inscritos</th>
                         <th class="text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
@@ -91,6 +92,20 @@
                                     </span>
                                 @endif
                             </td>
+                            <!-- Lista de estudiantes inscritos en esta materia -->
+                            <td>
+                                @if($materia->estudiantes->isNotEmpty())
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach($materia->estudiantes as $est)
+                                            <span class="badge bg-light text-dark border">
+                                                {{ $est->nombre_completo }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <span class="text-muted small">Sin alumnos</span>
+                                @endif
+                            </td>
                             <!-- Botones para editar o borrar -->
                             <td class="text-end pe-4">
                                 <div class="btn-group">
@@ -110,7 +125,7 @@
                     @empty
                         <!-- Mensaje si no hay materias registradas -->
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
                                 No se encontraron materias registradas.
                             </td>

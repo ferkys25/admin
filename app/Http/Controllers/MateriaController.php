@@ -12,7 +12,8 @@ class MateriaController extends Controller
     {
         $search = $request->query('search');
 
-        $materias = Materia::withCount(['profesores', 'paralelos'])
+        $materias = Materia::with('estudiantes')
+            ->withCount(['profesores', 'paralelos'])
             ->when($search, function ($query, $search) {
                 $query->where('nombre', 'like', "%{$search}%")
                       ->orWhere('codigo', 'like', "%{$search}%");
